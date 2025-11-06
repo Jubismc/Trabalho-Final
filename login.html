@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema</title>
+    <style>
+        /* === ESTILOS GERAIS === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* === CAIXA DE LOGIN === */
+        .caixa {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .caixa:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .caixa h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .caixa input[type="email"],
+        .caixa input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .caixa input[type="email"]:focus,
+        .caixa input[type="password"]:focus {
+            border-color: #04198d;
+            box-shadow: 0 0 0 3px rgba(5, 118, 224, 0.2);
+            outline: none;
+        }
+
+        .caixa button {
+            width: 100%;
+            background: linear-gradient(135deg, #000000 100%, #767777 0%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .caixa button:hover {
+            background: linear-gradient(135deg, #767777 0%, #000000 100%); 
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(9, 255, 62, 0.3);
+        }
+
+        .caixa button:active {
+            transform: translateY(0);
+        }
+
+        .remember-group {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .remember-group input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .remember-group label {
+            color: #555;
+            cursor: pointer;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .register-link a {
+            color: #0650d8;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: #040b69;
+            text-decoration: underline;
+        }
+
+        /* === RODAPÉ === */
+        footer {
+            background-color: #180bd8;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            width: 100%;
+            margin-top: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+        }
+
+        /* === ANIMAÇÃO DE CARREGAMENTO === */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #0e3877;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* === MENSAGENS === */
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* === RESPONSIVIDADE === */
+        @media (max-width: 480px) {
+            .caixa {
+                padding: 30px 20px;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="caixa">
+        <h1>Login</h1>
+        
+        <div id="message" class="message"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" required placeholder="seu@email.com">
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" required placeholder="Sua senha">
+            </div>
+
+            <div class="remember-group">
+                <input type="checkbox" id="lembrar" name="lembrar">
+                <label for="lembrar">Lembrar de mim</label>
+            </div>
+
+            <button type="submit">Entrar</button>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Entrando...</p>
+            </div>
+        </form>
+
+        <div class="register-link">
+            <p>Não tem conta? <a href="cadastro.html">Cadastre-se aqui</a></p>
+            <p><a href="#" id="forgotPassword">Esqueci minha senha</a></p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Sistema de Login. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // CÓDIGO JAVASCRIPT CORRIGIDO E MELHORADO
+        // =========================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const loginForm = document.getElementById('loginForm');
+            const messageDiv = document.getElementById('message');
+            const loadingDiv = document.getElementById('loading');
+            const forgotPasswordLink = document.getElementById('forgotPassword');
+            
+            // Verificar se já existe um usuário logado
+            checkLoggedUser();
+            
+            // Evento de envio do formulário
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                fazerLogin();
+            });
+            
+            // Evento para "Esqueci minha senha"
+            forgotPasswordLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                esqueciSenha();
+            });
+            
+            // Verificar se há dados salvos para "Lembrar de mim"
+            const savedEmail = localStorage.getItem('savedEmail');
+            if (savedEmail) {
+                document.getElementById('email').value = savedEmail;
+                document.getElementById('lembrar').checked = true;
+            }
+        });
+
+        /**
+         * Realiza o login verificando usuário no localStorage
+         */
+        function fazerLogin() {
+            // Elementos
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('senha').value;
+            const lembrar = document.getElementById('lembrar').checked;
+            const messageDiv = document.getElementById('message');
+            const loadingDiv = document.getElementById('loading');
+            
+            // Validação básica
+            if (!email || !senha) {
+                showMessage('Por favor, preencha todos os campos.', 'error');
+                return;
+            }
+            
+            // Validação de email
+            if (!validateEmail(email)) {
+                showMessage('Por favor, insira um email válido.', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            loadingDiv.style.display = 'block';
+            
+            // Simular processamento (em um caso real, seria uma requisição AJAX)
+            setTimeout(function() {
+                // Carregar usuários do localStorage
+                const usuariosSalvos = JSON.parse(localStorage.getItem('usuarios')) || [];
+                
+                // Verificar se existe um usuário com este email e senha
+                const usuarioEncontrado = usuariosSalvos.find(
+                    u => u.email === email && u.senha === senha
+                );
+                
+                // Esconder loading
+                loadingDiv.style.display = 'none';
+                
+                if (usuarioEncontrado) {
+                    // Salvar sessão
+                    localStorage.setItem('usuarioLogado', JSON.stringify({
+                        email: usuarioEncontrado.email,
+                        nome: usuarioEncontrado.nome
+                    }));
+                    
+                    // Salvar email se "Lembrar de mim" estiver marcado
+                    if (lembrar) {
+                        localStorage.setItem('savedEmail', email);
+                    } else {
+                        localStorage.removeItem('savedEmail');
+                    }
+                    
+                    showMessage('Login realizado com sucesso! Redirecionando...', 'success');
+                    
+                    // Redirecionar após breve delay
+                    setTimeout(function() {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showMessage('Email ou senha incorretos. Tente novamente.', 'error');
+                }
+            }, 1500); // Simula tempo de processamento
+        }
+
+        /**
+         * Verifica se há um usuário logado e redireciona se necessário
+         */
+        function checkLoggedUser() {
+            const usuarioLogado = localStorage.getItem('usuarioLogado');
+            if (usuarioLogado) {
+                // Se já está logado, redireciona para a página principal
+                window.location.href = 'index.html';
+            }
+        }
+
+        /**
+         * Função para "Esqueci minha senha"
+         */
+        function esqueciSenha() {
+            const email = document.getElementById('email').value;
+            
+            if (!email || !validateEmail(email)) {
+                showMessage('Por favor, insira seu email para recuperar a senha.', 'error');
+                return;
+            }
+            
+            // Verificar se o email existe no sistema
+            const usuariosSalvos = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const usuarioExiste = usuariosSalvos.some(u => u.email === email);
+            
+            if (usuarioExiste) {
+                showMessage(`Instruções de recuperação enviadas para ${email}`, 'success');
+                // Em um sistema real, enviaria email de recuperação
+            } else {
+                showMessage('Email não encontrado em nosso sistema.', 'error');
+            }
+        }
+
+        /**
+         * Valida formato de email
+         */
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        /**
+         * Exibe mensagens para o usuário
+         */
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            messageDiv.style.display = 'block';
+            
+            // Auto-esconder após alguns segundos (apenas para mensagens de sucesso)
+            if (type === 'success') {
+                setTimeout(function() {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
